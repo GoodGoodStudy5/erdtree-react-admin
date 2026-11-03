@@ -51,8 +51,20 @@ function isSafeNumOrNumString(val: unknown): val is number | string {
   return value <= Number.MAX_SAFE_INTEGER && value >= -Number.MAX_SAFE_INTEGER;
 }
 
+/** 只认 null 与 undefined: 类型写 undefined、运行时收到 null 是同一件事, 判空不分两种 */
+function isNil(val: unknown): val is null | undefined {
+  return val === undefined || val === null;
+}
+
+/** 判空只认这四样: undefined, null, 空串, 空数组. 0 与 false 是填了的值, 不能算空 */
+function isBlank(val: unknown): boolean {
+  return isNil(val) || val === '' || (Array.isArray(val) && val.length === 0);
+}
+
 /** 带类型谓词的运行时类型判断. 命中分支里既有运行时保护又有类型收窄 */
 export const typeUtils = {
+  isNil,
+  isBlank,
   isObject,
   isObjectEmpty,
   isFunction,

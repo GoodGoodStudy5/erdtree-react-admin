@@ -11,7 +11,7 @@ export function Forbidden() {
 
   /** 跳转首页 */
   const goIndex = () => {
-    const firstMenu = getFirstMenu(menuList, permissions, '', showHiddenMenus);
+    const firstMenu = getFirstMenu(menuList, permissions, showHiddenMenus);
     router.navigate(firstMenu);
     const menuByKeyProps = { menus: menuList, permissions, key: firstMenu };
     const newItems = getMenuByKey(menuByKeyProps);

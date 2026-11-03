@@ -76,7 +76,9 @@ export const base = [
       // 强制尽可能地使用点号
       'dot-notation': 'warn',
       // 要求使用 === 和 !==
-      eqeqeq: 'warn',
+      eqeqeq: 'error',
+      // 禁止嵌套三元: 一对一的映射用查表, 多分支用 if 提前返回
+      'no-nested-ternary': 'error',
       // 禁止 if 语句中 return 语句之后有 else 块
       'no-else-return': 'warn',
       // 禁止出现空函数
@@ -121,11 +123,11 @@ export const base = [
       // 强制函数最大代码行数 50
       // "max-lines-per-function": ["warn", { max: 70 }],
       // 强制函数块最多允许的的语句数量20
-      'max-statements': ['warn', 100],
+      'max-statements': ['error', 100],
       // 强制回调函数最大嵌套深度
-      'max-nested-callbacks': ['warn', 3],
+      'max-nested-callbacks': ['error', 3],
       // 强制函数定义中最多允许的参数数量
-      'max-params': ['warn', 3],
+      'max-params': ['error', 3],
       // 强制每一行中所允许的最大语句数量
       'max-statements-per-line': ['warn', { max: 1 }],
       // 要求方法链中每个调用都有一个换行符
@@ -164,7 +166,7 @@ export const base = [
       'no-case-declarations': 'off',
       'no-async-promise-executor': 'warn',
       // 禁止使用后缀运算符的非空断言"!"
-      '@typescript-eslint/no-non-null-assertion': 'warn',
+      '@typescript-eslint/no-non-null-assertion': 'error',
       // 禁止未使用变量, 解构剔除字段与 _ 前缀视为有意不使用
       '@typescript-eslint/no-unused-vars': [
         'error',
@@ -190,5 +192,15 @@ export const base = [
       'react-hooks/rules-of-hooks': 'error',
       'react-hooks/exhaustive-deps': 'off',
     },
+  },
+  {
+    // 测试文件允许非空断言
+    files: ['**/__tests__/**/*.{ts,tsx}', '**/*.test.{ts,tsx}'],
+    rules: { '@typescript-eslint/no-non-null-assertion': 'off' },
+  },
+  {
+    // mock 造数函数不限语句数
+    files: ['build/mock/**/*.ts'],
+    rules: { 'max-statements': 'off' },
   },
 ];

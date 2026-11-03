@@ -17,6 +17,10 @@ export interface PerformanceMetrics {
   ttfb?: number;
 }
 
+/** 评级对应的标记, 未知评级按最差处理 */
+const RATING_EMOJI: Record<string, string> = { good: '✅', 'needs-improvement': '⚠️' };
+const ratingEmojiOf = (rating: string) => RATING_EMOJI[rating] ?? '❌';
+
 /**
  * 性能监控类
  */
@@ -63,7 +67,7 @@ class PerformanceMonitor {
    */
   private logPerformanceRating(name: keyof PerformanceMetrics, value: number): void {
     const ratings = this.getRating(name, value);
-    const emoji = ratings === 'good' ? '✅' : ratings === 'needs-improvement' ? '⚠️' : '❌';
+    const emoji = ratingEmojiOf(ratings);
     console.log(`${emoji} ${name.toUpperCase()} Rating: ${ratings}`);
   }
 
@@ -103,7 +107,7 @@ class PerformanceMonitor {
 
     Object.entries(metrics).forEach(([name, value]) => {
       const rating = this.getRating(name as keyof PerformanceMetrics, value ?? 0);
-      const emoji = rating === 'good' ? '✅' : rating === 'needs-improvement' ? '⚠️' : '❌';
+      const emoji = ratingEmojiOf(rating);
       report += `${emoji} ${name.toUpperCase()}: ${value?.toFixed(2)}ms (${rating})\n`;
     });
 

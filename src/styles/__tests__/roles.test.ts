@@ -16,14 +16,17 @@ function unoColorNames() {
   return [...block.matchAll(/^ {2}'?([\w-]+)'?:/gm)].map((each) => each[1]);
 }
 
+/** 角色名是否与某个 uno 色名撞在 `${前缀}-${色名}` 上 */
+function clashesWith(name: string, colors: string[]) {
+  return colors.some((color) => PREFIXES.some((at) => name === `${at}-${color}`));
+}
+
 /** 角色层的两条约束都会静默走错 —— 撞名的那个类照样渲染, 顺序错了的覆盖照样无声失效 */
 describe('元素角色层', () => {
   it('类名不与 uno 的色名撞: 撞了就是两份定义, 改一处不生效', () => {
     const roleClasses = [...roles.matchAll(/^\.([\w-]+)\s*\{/gm)].map((each) => each[1]);
     const colors = unoColorNames();
-    const clash = roleClasses.filter((name) =>
-      colors.some((color) => PREFIXES.some((at) => name === `${at}-${color}`)),
-    );
+    const clash = roleClasses.filter((name) => clashesWith(name, colors));
 
     expect(colors.length).toBeGreaterThan(0);
     expect(clash).toEqual([]);

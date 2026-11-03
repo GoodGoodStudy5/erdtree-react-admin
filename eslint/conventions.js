@@ -23,6 +23,13 @@ const NO_IMPERATIVE_HANDLE = {
   message: '弹窗改走命令式, 不要用 useImperativeHandle 暴露 open()',
 };
 
+/** 拖拽导入的提示位置与选择期拦截要统一, 散在页面里各写各的会对不齐 */
+const NO_UPLOAD_DRAGGER_IN_PAGE = {
+  selector: 'JSXMemberExpression[object.name="Upload"][property.name="Dragger"]',
+  message:
+    '页面不直接用 Upload.Dragger: 拖拽导入要统一提示位置与选择期拦截, 等通用导入窗迁入后走它',
+};
+
 /**
  * 异步函数名以 async 开头.
  *
@@ -267,6 +274,7 @@ export const conventions = [
         'error',
         ...NO_MODAL_PROPS_ON_OTHER_CARRIER,
         NO_IMPERATIVE_HANDLE,
+        NO_UPLOAD_DRAGGER_IN_PAGE,
         NO_USE_NAVIGATE,
       ],
     },
@@ -281,6 +289,7 @@ export const conventions = [
         'error',
         ...NO_MODAL_PROPS_ON_OTHER_CARRIER,
         NO_IMPERATIVE_HANDLE,
+        NO_UPLOAD_DRAGGER_IN_PAGE,
         NO_USE_NAVIGATE,
         ...ASYNC_NAMING,
         NO_SYNC_RUN,
@@ -309,6 +318,7 @@ export const conventions = [
         'error',
         ...NO_MODAL_PROPS_ON_OTHER_CARRIER,
         NO_IMPERATIVE_HANDLE,
+        NO_UPLOAD_DRAGGER_IN_PAGE,
         NO_SHELL_IN_PAGE,
         NO_UNSAFE_DRAWER_NAME,
         NO_USE_NAVIGATE,

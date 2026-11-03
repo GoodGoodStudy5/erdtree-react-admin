@@ -1,39 +1,25 @@
 import { describe, expect, it } from 'vitest';
-import { isBlank, isBlankEqual, syncKeys } from '../formValue';
+import { isSameFormValue, syncKeys } from '../formValue';
 
-describe('isBlank', () => {
-  it('只有这四样算空', () => {
-    expect(isBlank(undefined)).toBe(true);
-    expect(isBlank(null)).toBe(true);
-    expect(isBlank('')).toBe(true);
-    expect(isBlank([])).toBe(true);
-  });
-
-  it('0 与 false 是填了的值', () => {
-    expect(isBlank(0)).toBe(false);
-    expect(isBlank(false)).toBe(false);
-  });
-});
-
-describe('isBlankEqual', () => {
+describe('isSameFormValue', () => {
   it('各种空互相相等', () => {
-    expect(isBlankEqual(undefined, '')).toBe(true);
-    expect(isBlankEqual(null, [])).toBe(true);
+    expect(isSameFormValue(undefined, '')).toBe(true);
+    expect(isSameFormValue(null, [])).toBe(true);
   });
 
   it('空与非空不等', () => {
-    expect(isBlankEqual('', 'a')).toBe(false);
-    expect(isBlankEqual([], [1])).toBe(false);
+    expect(isSameFormValue('', 'a')).toBe(false);
+    expect(isSameFormValue([], [1])).toBe(false);
   });
 
   it('数组逐项比, 不看引用', () => {
-    expect(isBlankEqual(['a', 'b'], ['a', 'b'])).toBe(true);
-    expect(isBlankEqual(['a'], ['b'])).toBe(false);
+    expect(isSameFormValue(['a', 'b'], ['a', 'b'])).toBe(true);
+    expect(isSameFormValue(['a'], ['b'])).toBe(false);
   });
 
   it('非空按值比', () => {
-    expect(isBlankEqual(1, 1)).toBe(true);
-    expect(isBlankEqual(1, 2)).toBe(false);
+    expect(isSameFormValue(1, 1)).toBe(true);
+    expect(isSameFormValue(1, 2)).toBe(false);
   });
 });
 

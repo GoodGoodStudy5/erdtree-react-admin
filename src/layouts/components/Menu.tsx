@@ -209,7 +209,7 @@ function LayoutMenu() {
 
   /** 点击logo */
   const onClickLogo = useCallback(() => {
-    const firstMenu = getFirstMenu(filteredMenus, permissions, '', showHiddenMenus);
+    const firstMenu = getFirstMenu(filteredMenus, permissions, showHiddenMenus);
     goPath(firstMenu);
     if (isPhone) {
       hiddenMenu();

@@ -42,7 +42,7 @@ export type CloseReason = 'userRequest';
 /** 外壳层接管的 antd Modal 字段. 提交期间要禁止关闭, 故取消按钮与遮罩键盘也在内 */
 export type ShellOwnedModalProps = Pick<
   ModalProps,
-  'open' | 'confirmLoading' | 'cancelButtonProps' | 'maskClosable' | 'keyboard'
+  'open' | 'confirmLoading' | 'cancelButtonProps' | 'mask' | 'keyboard'
 > & {
   /** 收窄成无参 —— 外壳不转发原生事件, 调用方也用不到 */
   onOk: () => void;

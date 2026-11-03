@@ -3,7 +3,7 @@ import type { SelectProps } from 'antd';
 import dayjs from 'dayjs';
 // 显式引而不靠自动导入: 用例跑在没有那个插件的环境里, 靠自动导入的值在测试中是 undefined
 import { DATE_FORMAT } from '@/utils';
-import { isBlank } from './formValue';
+import { typeUtils } from '@south/utils';
 
 /** 一枚 chip 的文案拆解 */
 export interface ChipParts {
@@ -45,8 +45,8 @@ function labelOf(item: BaseSearchList, value: unknown) {
 
 /** 一端缺失的数值区间写成不等式: 写成 `1000 ~ ` 会让人以为另一端是 0 */
 function numberRangeText(low: unknown, high: unknown) {
-  if (isBlank(low)) return `≤ ${String(high)}`;
-  if (isBlank(high)) return `≥ ${String(low)}`;
+  if (typeUtils.isBlank(low)) return `≤ ${String(high)}`;
+  if (typeUtils.isBlank(high)) return `≥ ${String(low)}`;
 
   return `${String(low)} ~ ${String(high)}`;
 }
@@ -64,14 +64,14 @@ function numberRangeText(low: unknown, high: unknown) {
  * @param value - 表单里这一项的当前值
  */
 export function chipPartsOf(item: BaseSearchList, value: unknown): ChipParts | null {
-  if (isBlank(value)) return null;
+  if (typeUtils.isBlank(value)) return null;
 
   if (dayjs.isDayjs(value)) return single(value.format(formatOf(item)));
 
   if (typeof value === 'boolean') return single(value ? '是' : '否');
 
   if (Array.isArray(value)) {
-    const filled = value.filter((one) => !isBlank(one));
+    const filled = value.filter((one) => !typeUtils.isBlank(one));
 
     if (!filled.length) return null;
 
@@ -84,7 +84,7 @@ export function chipPartsOf(item: BaseSearchList, value: unknown): ChipParts | n
         const [start, end] = value as [unknown, unknown];
         const text = (one: unknown) => {
           if (dayjs.isDayjs(one)) return one.format(formatOf(item));
-          return isBlank(one) ? '不限' : String(one);
+          return typeUtils.isBlank(one) ? '不限' : String(one);
         };
 
         return single(`${text(start)} ~ ${text(end)}`);

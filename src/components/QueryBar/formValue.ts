@@ -1,14 +1,8 @@
 /**
- * 表单值的判空与比对. 摘要 chips 与「已提交条件同步进表单」共用这一份 ——
+ * 表单值的比对. 摘要 chips 与「已提交条件同步进表单」共用这一份 ——
  * 两处分家会让「摘要说没填, 同步说动过」这类矛盾出现.
  */
-
-/** 判空只认这四样. 0 与 false 是填了的值, 不能算空 */
-export function isBlank(value: unknown) {
-  return (
-    value === undefined || value === null || value === '' || (Array.isArray(value) && !value.length)
-  );
-}
+import { typeUtils } from '@south/utils';
 
 /**
  * 归一后比两个表单值是否相同.
@@ -20,8 +14,8 @@ export function isBlank(value: unknown) {
  * @param a - 一个值
  * @param b - 另一个值
  */
-export function isBlankEqual(a: unknown, b: unknown) {
-  if (isBlank(a) && isBlank(b)) return true;
+export function isSameFormValue(a: unknown, b: unknown) {
+  if (typeUtils.isBlank(a) && typeUtils.isBlank(b)) return true;
   if (Array.isArray(a) && Array.isArray(b)) {
     return a.length === b.length && a.every((one, index) => one === b[index]);
   }
@@ -52,6 +46,7 @@ export function syncKeys(
   const names = new Set([...Object.keys(prev), ...Object.keys(next)]);
 
   return [...names].filter(
-    (name) => !isBlankEqual(prev[name], next[name]) && !isBlankEqual(next[name], readForm(name)),
+    (name) =>
+      !isSameFormValue(prev[name], next[name]) && !isSameFormValue(next[name], readForm(name)),
   );
 }

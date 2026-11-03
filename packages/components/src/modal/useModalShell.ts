@@ -52,7 +52,7 @@ export const useModalShell: UseModalShellFn = (control, options) => {
   // 不做 memo: 载体不是 memo 组件, 父组件重渲染时它必然重渲染, 省不下任何渲染
   const modalProps = confirmLoading
     ? // 提交中禁止关闭: antd 的 confirmLoading 只管确定按钮, 这三样得自己接管
-      { ...base, cancelButtonProps: { disabled: true }, maskClosable: false, keyboard: false }
+      { ...base, cancelButtonProps: { disabled: true }, mask: { closable: false }, keyboard: false }
     : // 非提交态不能给出这三个键. 展开时键存在即便值是 undefined 也会盖掉载体自己的默认值 ——
       // BaseModal 默认禁止点遮罩关闭, 给一个 undefined 就把它打回 antd 的默认(可关)
       base;

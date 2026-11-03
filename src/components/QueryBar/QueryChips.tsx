@@ -3,7 +3,8 @@ import type { FormInstance } from 'antd';
 import { UndoOutlined } from '@ant-design/icons';
 import { Form, Tag, Tooltip } from 'antd';
 import { chipPartsOf } from './chipText';
-import { isBlank, isBlankEqual } from './formValue';
+import { typeUtils } from '@south/utils';
+import { isSameFormValue } from './formValue';
 import './index.less';
 
 /**
@@ -13,6 +14,11 @@ import './index.less';
  * 不给它一枚 chip 的话, 用户清掉之后屏幕上什么都不剩, 而条件还在筛着数据.
  */
 type ChipState = 'applied' | 'pending' | 'removed';
+
+function chipStateOf(draft: unknown, applied: unknown): ChipState {
+  if (typeUtils.isBlank(draft)) return 'removed';
+  return isSameFormValue(draft, applied) ? 'applied' : 'pending';
+}
 
 interface ChipView {
   item: BaseSearchList;
@@ -119,11 +125,7 @@ function LiveChips(props: {
     const applied = committed[name];
     // 表单里空了但条件还在生效 —— 判据是「已提交值里有没有这一项」, 不是「chip 现在有没有值」.
     // 从没提交过的项被清掉时因此直接消失, 不划线
-    const state: ChipState = isBlank(draft)
-      ? 'removed'
-      : isBlankEqual(draft, applied)
-        ? 'applied'
-        : 'pending';
+    const state = chipStateOf(draft, applied);
     // 划线的那枚显已提交的那份值 —— 被划掉的正是它, 表单值这会儿是空的
     const parts = chipPartsOf(item, state === 'removed' ? applied : draft);
     if (!parts) continue;

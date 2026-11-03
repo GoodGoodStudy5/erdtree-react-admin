@@ -18,7 +18,8 @@ const EMPTY_VALUES = ['', undefined, null] as const;
  * @param render - 非空时的渲染函数, 不给则原样交出
  */
 export function emptyRender<T>(value: T | null | undefined, render?: (item: T) => ReactNode) {
-  return includesInArray(EMPTY_VALUES, value) ? emptyText : render ? render(value) : value;
+  if (includesInArray(EMPTY_VALUES, value)) return emptyText;
+  return render ? render(value) : value;
 }
 
 /** emptyRender 的短名. 表格列的 render 里高频出现, 长名会把一行撑开 */

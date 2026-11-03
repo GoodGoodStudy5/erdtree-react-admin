@@ -327,41 +327,25 @@ export function filterMenus(
  * 获取第一个有效权限路由
  * @param menus - 菜单
  * @param permissions - 权限
+ * @param showHiddenMenus - 是否把隐藏菜单计入
  */
 export function getFirstMenu(
   menus: SideMenu[],
   permissions: string[],
-  result = '',
   showHiddenMenus = false,
 ): string {
-  // 有结构时直接返回
-  if (result) return result;
+  for (const menu of menus) {
+    if (menu.hidden && !showHiddenMenus) continue;
 
-  for (let i = 0; i < menus.length; i++) {
-    if (menus[i].hidden && !showHiddenMenus) continue;
-
-    // 处理子数组
-    if (hasChildren(menus[i]) && !result) {
-      const childResult = getFirstMenu(
-        menus[i].children as SideMenu[],
-        permissions,
-        result,
-        showHiddenMenus,
-      );
-
-      // 有结果则赋值
-      if (childResult) {
-        result = childResult;
-        return result;
-      }
+    if (hasChildren(menu)) {
+      const childResult = getFirstMenu(menu.children as SideMenu[], permissions, showHiddenMenus);
+      if (childResult) return childResult;
+    } else if (hasPermission(menu, permissions)) {
+      return menu.key;
     }
-
-    // 有权限且没有有子数据
-    if (hasPermission(menus[i], permissions) && !hasChildren(menus[i]) && !result)
-      result = menus[i].key;
   }
 
-  return result;
+  return '';
 }
 
 /**

@@ -59,8 +59,8 @@ describe('隐藏菜单的三个导航入口', () => {
       '/public',
       '/visible',
     ]);
-    expect(getFirstMenu(menus, permissions, '', true)).toBe('/hidden/child');
-    expect(getFirstMenu(filtered, permissions, '', true)).toBe('/hidden/child');
+    expect(getFirstMenu(menus, permissions, true)).toBe('/hidden/child');
+    expect(getFirstMenu(filtered, permissions, true)).toBe('/hidden/child');
     expect(menus).toEqual(original);
   });
 
@@ -91,9 +91,8 @@ describe('隐藏菜单的三个导航入口', () => {
   it('开关不授予权限, 父权限也不授予子页面', () => {
     expect(filterMenus(menus, [], true).map((item) => item.key)).toEqual([]);
     expect(search(true, []).map((item) => item.key)).toEqual([]);
-    expect(getFirstMenu(menus, [], '', true)).toBe('');
+    expect(getFirstMenu(menus, [], true)).toBe('');
     expect(search(true, ['/hidden']).map((item) => item.key)).toEqual([]);
-    expect(getFirstMenu(menus, permissions, '/existing', true)).toBe('/existing');
   });
 
   it.each([true, false])('jumpAuth 保持原有环境边界: DEV=%s', (dev) => {
@@ -103,7 +102,7 @@ describe('隐藏菜单的三个导航入口', () => {
     const keys = search(true, []).map((item) => item.key);
     expect(keys.includes('/hidden/denied')).toBe(dev);
     expect(filterMenus(menus, [], true).some((item) => item.key === '/hidden')).toBe(dev);
-    expect(getFirstMenu(menus, [], '', true)).toBe(dev ? '/hidden/child' : '');
+    expect(getFirstMenu(menus, [], true)).toBe(dev ? '/hidden/child' : '');
     expect(getFirstMenu(menus, [])).toBe(dev ? '/visible' : '');
   });
 });

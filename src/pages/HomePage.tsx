@@ -10,7 +10,7 @@ function HomePage() {
   /** 跳转第一个有效菜单路径 */
   const goFirstMenu = useCallback(() => {
     const { showHiddenMenus } = useMenuStore.getState();
-    const firstMenu = getFirstMenu(menuList, permissions, '', showHiddenMenus);
+    const firstMenu = getFirstMenu(menuList, permissions, showHiddenMenus);
     router.navigate(firstMenu);
   }, [menuList, permissions]);
 
