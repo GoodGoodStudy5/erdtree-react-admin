@@ -52,7 +52,7 @@ export const base = [
     },
     rules: {
       ...reactHooks.configs.recommended.rules,
-      'react-refresh/only-export-components': ['warn', { allowConstantExport: true }],
+      'react-refresh/only-export-components': ['error', { allowConstantExport: true }],
       'no-var': 'error',
       // "prettier/prettier": "error",
       // 禁止出现console

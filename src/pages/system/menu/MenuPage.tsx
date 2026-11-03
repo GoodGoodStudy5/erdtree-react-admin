@@ -5,7 +5,7 @@ import { useMemo, useCallback } from 'react';
 import { useEffectOnActive } from 'keepalive-for-react';
 import { openModal } from '@south/components';
 import { searchList, tableColumns } from './model';
-import { MenuEditModal } from './MenuEditModal';
+import { MenuEditModal } from './components';
 import { getMenuPage, deleteMenu, batchDeleteMenu } from '@/servers';
 import { $t, i18n } from '@/locales';
 

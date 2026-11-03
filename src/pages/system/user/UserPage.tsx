@@ -4,7 +4,7 @@ import { useMemo, useCallback } from 'react';
 import { useEffectOnActive } from 'keepalive-for-react';
 import { openModal } from '@south/components';
 import { searchList, tableColumns } from './model';
-import { UserEditModal } from './UserEditModal';
+import { UserEditModal } from './components';
 import { batchDeleteUser, deleteUser, getUserPage } from '@/servers';
 import { $t } from '@/locales';
 

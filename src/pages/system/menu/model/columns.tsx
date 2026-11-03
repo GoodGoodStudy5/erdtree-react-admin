@@ -2,7 +2,8 @@ import { MENU_ACTIONS, MENU_STATUS, MENU_TYPES } from '@/utils';
 import { eR } from '@south/utils';
 import { getMenuList } from '@/servers';
 import { Icon } from '@/components';
-import { IconInput, StateSwitch } from './components';
+import IconInput from './IconInput';
+import StateSwitch from './StateSwitch';
 import { $t } from '@/locales';
 
 // 搜索数据

@@ -6,7 +6,7 @@ import { BaseModal, useModalForm } from '@south/components';
 import { BaseForm } from '@/components';
 import { createUser, getUserById, updateUser } from '@/servers';
 import { $t } from '@/locales';
-import { createList } from './model';
+import { createList } from '../model';
 
 /** 新增时的默认值 */
 const INIT_DATA: BaseFormData = { status: 1 };

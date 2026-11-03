@@ -2,6 +2,10 @@ import checkFile from 'eslint-plugin-check-file';
 import jsdoc from 'eslint-plugin-jsdoc';
 import { asyncFormValidator } from './rules/asyncFormValidator.js';
 import { noRawColor } from './rules/noRawColor.js';
+import { pageLayout } from './rules/pageLayout.js';
+
+/** 两块配置共用同一个插件对象: flat config 不许同名插件指向不同对象 */
+const PAGE_PLUGIN = { rules: { layout: pageLayout } };
 
 /** 外壳的 modalProps 只能展开到 antd Modal 系载体 */
 const NO_MODAL_PROPS_ON_OTHER_CARRIER = [
@@ -336,12 +340,12 @@ export const conventions = [
   {
     // 路由生成把 PascalCase 视为"不参与路由", 命名走小写会让页面多出一条路由
     files: ['src/pages/**/*.tsx'],
-    // index 与 model 是机制文件, 403 / 404 错误页沿用扁平数字命名;
+    // index 是机制文件, model/ 下按角色小写命名 (columns, config), 403 / 404 错误页沿用扁平数字命名;
     // 两种挂载点同理, 名字是被 import.meta.glob 写死的约定: 原型的 mount.tsx 与业务挂给
     // @/modules 插座的 *.mount.tsx, 改名当场扫不到
     ignores: [
       'src/pages/**/index.tsx',
-      'src/pages/**/model.tsx',
+      'src/pages/**/model/**/[a-z]*.tsx',
       'src/pages/40[0-9].tsx',
       'src/pages/**/prototype/mount.tsx',
       'src/pages/**/*.mount.tsx',
@@ -354,6 +358,33 @@ export const conventions = [
         { ignoreMiddleExtensions: true },
       ],
     },
+  },
+  {
+    // 白名单就是 ignores: 落在这些位置以外的页面文件一律报错. .less 不在 eslint 辖区, 不受这条管
+    files: ['src/pages/**/*.{ts,tsx}'],
+    ignores: [
+      'src/pages/**/index.tsx',
+      'src/pages/**/*Page.tsx',
+      'src/pages/**/*.mount.tsx',
+      'src/pages/40[0-9].tsx',
+      'src/pages/**/model/**',
+      'src/pages/**/components/**',
+      'src/pages/**/__tests__/**',
+      'src/pages/**/prototype/**',
+    ],
+    plugins: { page: PAGE_PLUGIN },
+    rules: { 'page/layout': ['error', 'page'] },
+  },
+  {
+    // 页面模型的角色名, 同样是白名单即 ignores. 角色升级成的同名目录里文件名不限
+    files: ['src/pages/**/model/*.{ts,tsx}', 'src/pages/**/model/*/**/*.{ts,tsx}'],
+    ignores: [
+      'src/pages/**/model/{index,config,utils,columns}.{ts,tsx}',
+      'src/pages/**/model/[A-Z]*.tsx',
+      'src/pages/**/model/{config,utils,columns}/**',
+    ],
+    plugins: { page: PAGE_PLUGIN },
+    rules: { 'page/layout': ['error', 'model'] },
   },
   {
     // 页面 index 是路由机制入口, 不是公共门面, 只转发同目录的页面本体

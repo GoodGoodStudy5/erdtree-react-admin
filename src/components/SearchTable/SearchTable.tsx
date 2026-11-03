@@ -247,7 +247,7 @@ export function SearchTable<
   );
 
   return (
-    <>
+    <div>
       {/* 被 Omit 的那几个写在展开之后: 它们归 store, 不接受覆盖 */}
       <QueryBar
         {...queryBar}
@@ -271,6 +271,6 @@ export function SearchTable<
           />
         )}
       </BaseCard>
-    </>
+    </div>
   );
 }

@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components -- hasPrototype 与 PrototypeSlot 成对使用, 拆开宿主要引两处 */
 import type { ComponentType } from 'react';
 
 /**

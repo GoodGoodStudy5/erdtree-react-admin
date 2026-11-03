@@ -6,7 +6,7 @@ export const ROUTER_EXCLUDE = [
   'utils',
   'lib',
   'hooks',
-  'model.tsx',
+  'model',
   // 业务挂给 @/modules 的实现文件, 不是页面
   '.mount.tsx',
   '404.tsx',

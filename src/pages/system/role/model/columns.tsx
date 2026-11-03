@@ -1,4 +1,4 @@
-import { AuthorizeSelect } from './components';
+import AuthorizeSelect from './AuthorizeSelect';
 import { $t } from '@/locales';
 
 // 搜索数据

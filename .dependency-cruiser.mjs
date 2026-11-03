@@ -40,6 +40,36 @@ export default {
       },
     },
     {
+      name: 'no-deep-page-sibling-dir',
+      comment:
+        '页面的子目录之间 (components, __tests__ 引 model, model 与 __tests__ 引 components) 只能落在对方的 index, 与 no-deep-page-subdir 同一理由. 改成 ../<子目录>',
+      severity: 'error',
+      from: { path: '^src/pages/(.+)/(model|components|__tests__)/' },
+      to: {
+        path: '^src/pages/$1/(model|components)/.+',
+        pathNot: ['^src/pages/$1/$2/', '^src/pages/$1/(model|components)/index\\.(ts|tsx)$'],
+      },
+    },
+    {
+      name: 'page-model-not-to-components',
+      comment:
+        '页面依赖方向是 XxxPage / components -> model. 列与表单项要渲染的组件放进 model/, 要打开的弹窗由调用方经回调注入',
+      severity: 'error',
+      from: { path: '^src/pages/(.+)/model/' },
+      to: { path: '^src/pages/$1/(components/|[^/]+Page\\.tsx$)' },
+    },
+    {
+      name: 'page-model-data-not-to-ui',
+      comment:
+        'model/ 里的 config 与 utils 是数据与判据, 不许在运行时引同目录的列定义, 渲染件与门面. 引了, 数据层就混进了界面',
+      severity: 'error',
+      from: { path: '^src/pages/(.+)/model/(config|utils)(\\.tsx?$|/)' },
+      to: {
+        path: '^src/pages/$1/model/(columns|[A-Z]|index\\.ts$)',
+        dependencyTypesNot: ['type-only'],
+      },
+    },
+    {
       name: 'no-page-as-dependency',
       comment:
         '页面 index 是路由机制入口而非公共门面, 只有 src/router 可以引用. 页面里要复用的东西请抽到 components. ' +
