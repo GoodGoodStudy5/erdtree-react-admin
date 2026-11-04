@@ -104,6 +104,36 @@
   text-decoration: line-through;
 }
 
+/*
+ * 值的全量浮层: 宽封顶, 高随视口封顶后滚动; 标题在滚动区外, 计数与复制不随内容滚走.
+ * 宽度封在值区而不是浮层根上: 根上的 max-width 被 antd 自己的 100vw 盖掉.
+ */
+.query-bar-chip-pop-title {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.query-bar-chip-pop-values {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: 560px;
+  max-height: min(320px, 50vh);
+  overflow-y: auto;
+}
+
+.query-bar-chip-pop-value {
+  padding: 0 8px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  line-height: 22px;
+  word-break: break-all;
+  background: var(--ant-color-fill-quaternary);
+  border-radius: 4px;
+}
+
 /**
  * 条件区. 紧贴摘要行, 不留 margin 间隙 —— 间隙既不属于摘要行也不属于浮层, 鼠标穿过时 hover 断.
  *

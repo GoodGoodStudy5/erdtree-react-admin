@@ -194,9 +194,9 @@ export interface BaseSearchList extends BaseFormList {
   /** label 宽度, 单位 px; 不给则用搜索栏的统一宽度 */
   labelWidth?: number;
   /**
-   * 占几列, 默认 1.
+   * 占几列, 默认 1; component 为 RangePicker 时默认 2.
    *
-   * 区间类字段 (日期区间, 数值上下限) 给 2: 一列装不下两端. 值超过当前断点的列数时只占满一行.
+   * 数值上下限这类 customize 区间字段要自己给 2: 一列装不下两端. 值超过当前断点的列数时只占满一行.
    */
   colSize?: number;
 }

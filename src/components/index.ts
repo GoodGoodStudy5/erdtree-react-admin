@@ -20,6 +20,7 @@ export * from './I18n';
 export * from './Icon';
 export * from './Money';
 export * from './MultiTextInput';
+export * from './NumberRange';
 export * from './Pagination';
 export * from './PasswordStrength';
 export * from './PrototypeSlot';

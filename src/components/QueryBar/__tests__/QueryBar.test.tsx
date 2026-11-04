@@ -1,7 +1,7 @@
 import type { BaseFormData, BaseSearchList } from '#/form';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { Form } from 'antd';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { QueryBar } from '../QueryBar';
 import { QueryChips } from '../QueryChips';
 
@@ -41,6 +41,10 @@ function fieldsOf(container: HTMLElement) {
 }
 
 describe('QueryBar', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
   // 表单值的订阅是攒批的 (rc-form 用 MessageChannel 推), 所以摘要总要等一个宏任务才出
   it('摘要只列已填的条件, 未填的收成一枚计数', async () => {
     render(<QueryBar list={LIST} committed={{ invoiceNo: '25600001' }} onSearch={vi.fn()} />);
@@ -226,6 +230,38 @@ describe('QueryBar', () => {
 
     expect(fieldsOf(container)).toEqual(['发票号码', '销售方名称', '购买方名称']);
     expect(screen.getByText(/还有 1 个条件/)).toBeTruthy();
+  });
+
+  it('日期区间项不写 colSize 就占两格: 1024px 排三列, 前两项之后放不下它, 落第二行', () => {
+    // RangePicker 是懒加载控件, 它的占位 LoadingComponent 在用例里不经自动导入, 这里补一个空壳
+    vi.stubGlobal('LoadingComponent', () => null);
+    const list: BaseSearchList[] = [
+      { label: '发票号码', name: 'invoiceNo', component: 'Input' },
+      { label: '销售方名称', name: 'sellerName', component: 'Input' },
+      { label: '开票日期', name: 'invoiceDateRange', component: 'RangePicker' },
+    ];
+    const { container } = render(
+      <QueryBar list={list} committed={{}} columnNum={4} defaultFoldRows={1} onSearch={vi.fn()} />,
+    );
+
+    expect(fieldsOf(container)).toEqual(['发票号码', '销售方名称']);
+    expect(screen.getByText(/还有 1 个条件/)).toBeTruthy();
+  });
+
+  it('日期区间项显式写 colSize: 1 就只占一格, 盖得过缺省', () => {
+    // RangePicker 是懒加载控件, 它的占位 LoadingComponent 在用例里不经自动导入, 这里补一个空壳
+    vi.stubGlobal('LoadingComponent', () => null);
+    const list: BaseSearchList[] = [
+      { label: '发票号码', name: 'invoiceNo', component: 'Input' },
+      { label: '销售方名称', name: 'sellerName', component: 'Input' },
+      { label: '开票日期', name: 'invoiceDateRange', component: 'RangePicker', colSize: 1 },
+    ];
+    const { container } = render(
+      <QueryBar list={list} committed={{}} columnNum={4} defaultFoldRows={1} onSearch={vi.fn()} />,
+    );
+
+    expect(fieldsOf(container)).toEqual(['发票号码', '销售方名称', '开票日期']);
+    expect(screen.queryByText(/还有/)).toBeNull();
   });
 
   it('折叠掉的条件, 已填的值不跟着卸载走', async () => {

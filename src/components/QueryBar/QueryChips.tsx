@@ -1,7 +1,7 @@
 import type { BaseFormData, BaseSearchList } from '#/form';
 import type { FormInstance } from 'antd';
 import { UndoOutlined } from '@ant-design/icons';
-import { Form, Tag, Tooltip } from 'antd';
+import { Form, Popover, Tag, Typography } from 'antd';
 import { chipPartsOf } from './chipText';
 import { typeUtils } from '@south/utils';
 import { isSameFormValue } from './formValue';
@@ -74,10 +74,28 @@ function ChipRow(
           }
         >
           {/* 全量值挂在 hover 上: 截断之后「是哪几个」只剩这一条路, 条件区要先把浮层唤出来 */}
-          <Tooltip
-            title={parts.items.map((one) => (
-              <div key={one}>{one}</div>
-            ))}
+          <Popover
+            title={
+              <span className="query-bar-chip-pop-title">
+                <span>
+                  {item.label}
+                  {!!parts.isMulti && ` · ${parts.items.length} 项`}
+                </span>
+                <Typography.Text
+                  copyable={{ text: parts.items.join('\n'), tooltips: ['复制全部', '已复制'] }}
+                />
+              </span>
+            }
+            content={
+              // 值自己的长度决定一行排几个: 等长的单号排成网格, 长名称各占一行, 不按字段配列宽
+              <div className="query-bar-chip-pop-values">
+                {parts.items.map((one) => (
+                  <span key={one} className="query-bar-chip-pop-value">
+                    {one}
+                  </span>
+                ))}
+              </div>
+            }
           >
             <span
               className={
@@ -91,7 +109,7 @@ function ChipRow(
                 <span className="query-bar-chip-count">{parts.items.length}项</span>
               )}
             </span>
-          </Tooltip>
+          </Popover>
         </Tag>
       ))}
 

@@ -9,6 +9,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { QueryAutoSubmit } from './QueryAutoSubmit';
 import { QueryChips } from './QueryChips';
 import { QueryField } from './QueryField';
+import { colSizeOf } from './colSize';
 import { leadingDebounce } from './debounce';
 import { syncKeys } from './formValue';
 import { QueryPill } from './QueryPill';
@@ -103,14 +104,7 @@ export function QueryBar(props: QueryBarProps) {
 
   // 断点决定一行几列, 列数决定十几项占几行 —— 换断点与换列数时各算一次, 不在每帧
   const columnCount = columnCountAt(columnNum, screens);
-  const plan = useMemo(
-    () =>
-      planRows(
-        list.map((item) => item.colSize ?? 1),
-        columnCount,
-      ),
-    [list, columnCount],
-  );
+  const plan = useMemo(() => planRows(list.map(colSizeOf), columnCount), [list, columnCount]);
   // 窄屏 label 移到控件上方. 判 === false 而不是取反: 首帧还没订阅上断点, 那时按桌面算
   const stacked = screens.md === false;
   const visibleRows = rows === 'all' ? plan.total : Math.min(rows, plan.total);
@@ -200,7 +194,7 @@ export function QueryBar(props: QueryBarProps) {
             key={String(item.name)}
             item={item}
             form={form}
-            colProps={{ colSize: item.colSize }}
+            colProps={{ colSize: colSizeOf(item) }}
           />
         ))}
       </RowLayout>
