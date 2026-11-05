@@ -34,6 +34,18 @@ export interface QueryBarProps {
   /** 已提交的查询条件. 变了会按项同步进表单, 见 syncKeys */
   committed: BaseFormData;
   /**
+   * 挂载时写进表单的草稿, 不进 committed —— 摘要上显示为未搜索, 点搜索才算提交.
+   *
+   * 只写一次. 重置回到它, 要清空见 `resetToInitial`.
+   */
+  initialValues?: BaseFormData;
+  /**
+   * 重置回到 `initialValues`, 默认开. 关掉则重置清空, 按空条件重查.
+   *
+   * 没给 `initialValues` 时两者等价.
+   */
+  resetToInitial?: boolean;
+  /**
    * 表单实例. 不给就自己造一个.
    *
    * `SearchTable` 会把它接过去, 好让 ref 的 `getDraft` 读得到实时值 —— draft 只住在这个实例里.
@@ -84,6 +96,8 @@ export function QueryBar(props: QueryBarProps) {
   const {
     list,
     committed,
+    initialValues,
+    resetToInitial = true,
     isLoading,
     columnNum = 4,
     foldRows,
@@ -155,6 +169,15 @@ export function QueryBar(props: QueryBarProps) {
     syncToForm(committed);
   }, [committed, syncToForm]);
 
+  // 不走 Form 的 initialValues: 那样 resetFields 一定回到默认值, 清空与回到默认就没法切换
+  const applyInitialValues = useEvent(() => {
+    if (initialValues) form.setFieldsValue(initialValues);
+  });
+
+  useEffect(() => {
+    applyInitialValues();
+  }, [applyInitialValues]);
+
   /**
    * 本地模式的自动提交. 造一次就留着, 换一个实例会把正在等的那一拍丢掉.
    *
@@ -169,9 +192,10 @@ export function QueryBar(props: QueryBarProps) {
     onSearch(values);
   };
 
-  /** 重置: 清空并立刻按空条件重查 */
+  /** 重置: 清空 (或回到初始草稿) 并立刻重查 */
   const onReset = () => {
     form.resetFields();
+    if (resetToInitial) applyInitialValues();
     form.submit();
   };
 

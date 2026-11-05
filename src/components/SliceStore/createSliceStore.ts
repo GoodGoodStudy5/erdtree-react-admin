@@ -31,6 +31,8 @@ export type SliceConfigs<S extends SliceMap> = { [K in keyof S]: SliceConfig<S[K
  * 完整的容器, 只要能读能订阅就接得上桥.
  */
 export interface ReadableSliceStore<S extends SliceMap> {
+  /** 本 store 有哪些片. 合并视图靠它把读与订阅分派给片的主人 */
+  slices: readonly (keyof S)[];
   /** 读某片当前的值 */
   get: <K extends keyof S>(slice: K) => S[K];
   /** 按片订阅. 返回退订函数 */
@@ -78,6 +80,7 @@ export function createSliceStore<S extends SliceMap>(configs: SliceConfigs<S>): 
   };
 
   const api: SliceStore<S> = {
+    slices: keys,
     get: (slice) => store.getState()[slice],
     set: (slice, updater) => {
       const next: Partial<S> = {};

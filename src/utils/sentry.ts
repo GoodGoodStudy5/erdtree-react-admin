@@ -1,4 +1,5 @@
 import * as Sentry from '@sentry/react';
+import { isAbortError } from '@south/message';
 
 /**
  * Sentry 配置接口
@@ -98,7 +99,11 @@ export function initSentry(config: SentryConfig = {}): void {
     replaysOnErrorSampleRate: finalConfig.replaysOnErrorSampleRate || 1.0,
 
     // 发送前处理
-    beforeSend: finalConfig.beforeSend,
+    beforeSend(event, hint) {
+      // Sentry 自己监听 unhandledrejection, main.tsx 的 preventDefault 拦不住它
+      if (isAbortError(hint.originalException)) return null;
+      return finalConfig.beforeSend ? finalConfig.beforeSend(event) : event;
+    },
 
     // 过滤不必要的错误
     ignoreErrors: [

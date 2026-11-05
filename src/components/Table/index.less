@@ -37,7 +37,7 @@
 }
 
 /* 列宽自适应的边界. 上限归这里, 因为 antd 的列契约只有 minWidth 没有 maxWidth */
-.ant-table {
+.ant-table-wrapper .ant-table {
   .ant-table-thead > tr > th {
     /* 表头不换行, 于是表头文字宽成为该列事实上的下限, 不必另给 minWidth */
     white-space: nowrap;
@@ -47,6 +47,15 @@
     /* 封顶后折行; 页面显式写了 width 的列由 onCell 的行内样式压过这一条 */
     max-width: @cell-max-width;
   }
+}
+
+/**
+ * 表体格子底色直接切换, 不渐变: 全选时每个格子各起一个过渡, 100 行就是两千多个 transition 事件全过 React 根监听, 外加过渡期间逐帧整表重算样式.
+ * 不能只关选中行: 取消选中时格子回到无类名的样式, 过渡照起.
+ * tr 带上类名是为了与 antd 那条同级 (它的首段多一个 hash 类, 见 main.tsx 的 hashPriority): antd 的样式插在 head 最前, 同级时这条在后生效.
+ */
+.ant-table-wrapper .ant-table .ant-table-tbody > tr.ant-table-row > td {
+  transition: none;
 }
 
 /**

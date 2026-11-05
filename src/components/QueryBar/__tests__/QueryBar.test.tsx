@@ -169,6 +169,54 @@ describe('QueryBar', () => {
     await waitFor(() => expect(onSearch).toHaveBeenCalledWith({ invoiceNo: '25600001' }));
   });
 
+  it('初始草稿不算已提交: 摘要里是待搜索, 重置回到它', async () => {
+    const onSearch = vi.fn();
+    const { container } = render(
+      <QueryBar
+        list={LIST}
+        committed={{}}
+        initialValues={{ invoiceNo: 'D1' }}
+        onSearch={onSearch}
+      />,
+    );
+
+    const chip = await screen.findByText(chipIs('发票号码: D1'));
+
+    expect(chip.closest('.ant-tag-warning')).toBeTruthy();
+
+    const input = container.querySelector('#invoiceNo') as HTMLInputElement;
+
+    fireEvent.change(input, { target: { value: 'X' } });
+    fireEvent.click(screen.getByRole('button', { name: /重置/ }));
+
+    await waitFor(() => expect(onSearch).toHaveBeenCalledWith({ invoiceNo: 'D1' }));
+    // resetFields 会让字段重挂, 旧的 input 节点已脱离文档
+    await waitFor(() =>
+      expect((container.querySelector('#invoiceNo') as HTMLInputElement).value).toBe('D1'),
+    );
+  });
+
+  it('resetToInitial 关掉时重置清空', async () => {
+    const onSearch = vi.fn();
+    const { container } = render(
+      <QueryBar
+        list={LIST}
+        committed={{}}
+        initialValues={{ invoiceNo: 'D1' }}
+        resetToInitial={false}
+        onSearch={onSearch}
+      />,
+    );
+
+    await screen.findByText(chipIs('发票号码: D1'));
+    fireEvent.click(screen.getByRole('button', { name: /重置/ }));
+
+    await waitFor(() =>
+      expect((container.querySelector('#invoiceNo') as HTMLInputElement).value).toBe(''),
+    );
+    await waitFor(() => expect(onSearch).toHaveBeenCalled());
+  });
+
   it('点锁改的是占位方式, 所以状态写在壳上让 CSS 接管', () => {
     const { container } = render(<QueryBar list={LIST} committed={{}} onSearch={vi.fn()} />);
 

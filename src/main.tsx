@@ -15,11 +15,13 @@ dayjs.locale('zh-cn');
 
 // 性能监控
 import { initPerformanceMonitoring, initSentry } from '@/utils';
+import { isAbortError } from '@south/message';
 
 // 初始化全局错误处理（防止应用崩溃和自动刷新）- 必须同步执行
 if (typeof window !== 'undefined') {
   window.addEventListener('unhandledrejection', (event) => {
     event.preventDefault();
+    if (isAbortError(event.reason)) return;
     console.error('Unhandled promise rejection:', event.reason);
   });
 

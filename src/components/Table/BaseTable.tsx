@@ -3,8 +3,8 @@ import type { ColumnsType } from 'antd/es/table';
 import type { EnumShowType, TableColumn } from '#/public';
 import { Table, Button, message, Tag } from 'antd';
 import type { TableProps, TablePaginationConfig } from 'antd';
-import { useMemo, useState, useRef, useCallback } from 'react';
-import type { ReactNode } from 'react';
+import { useMemo, useState, useRef, useCallback, useImperativeHandle } from 'react';
+import type { ReactNode, Ref } from 'react';
 import { useFiler } from './hooks/useFiler';
 import { emptyText } from '@south/utils';
 import { useCommonStore } from '@/hooks';
@@ -16,8 +16,14 @@ import { TableFilter } from './components/TableFilter';
 import { EllipsisText } from '../Ellipsis';
 import './index.less';
 import { $t } from '@/locales';
+import type { TableStore } from './selection/tableStore';
+import { createTableStore } from './selection/tableStore';
+import { insertSelectionColumn, useRowSelection } from './selection/useRowSelection';
 
 type Components = TableProps<object>['components'];
+
+/** 没给 dataSource 时的占位. 每次给新的空数组会让勾选那边当成换了数据 */
+const NO_DATA: readonly object[] = [];
 
 /**
  * 本地分页的内置口径, 与 BasePagination 同一套.
@@ -52,6 +58,10 @@ export interface BaseTableProps<T extends object = object> extends Omit<
   rightContent?: ReactNode; // 右侧额外内容
   getPage?: () => void;
   onCreate?: () => void;
+  /** 表格内部状态. 不给则自建一个; SearchTable 给它, 是为了把它并进自己的 ref */
+  store?: TableStore;
+  /** 拿到表格内部状态, 外部读写勾选, 用 `useSliceWatch` 监听 */
+  ref?: Ref<TableStore>;
 }
 
 /** 表格, 支持虚拟滚动、列筛选、列宽拖拽、斑马纹与本地分页 */
@@ -78,13 +88,38 @@ export function BaseTable<T extends object = object>(props: BaseTableProps<T>) {
     pagination: paginationProp,
     style: styleProp,
     scroll: scrollProp,
+    rowKey = 'id',
+    rowSelection,
+    summary,
+    expandable,
+    store: storeProp,
+    ref,
     // 上面逐个解出来的都由本组件消化; 剩下的原样透传, 展开在 JSX 最后一位, 于是调用点压得过内置值
     ...params
   } = props;
   const { isPhone } = useCommonStore();
   const [handleFilterTable] = useFiler();
-  // 列在组件内部一律按 object 视角处理: 泛型只服务调用点的 record 推导, 筛选与排序不认识 T
-  const inputColumns = inputColumnsProp as unknown as TableColumn[];
+  const [ownStore] = useState(createTableStore);
+  const store = storeProp ?? ownStore;
+  useImperativeHandle(ref, () => store, [store]);
+  // 列在组件内部一律按 object 视角处理: 泛型只服务调用点的 record 推导, 筛选与排序不认识 T.
+  // 勾选列占位不进列筛选, 只记下它前一列, 勾选列最后插回那里
+  const [inputColumns, selectionAnchor] = useMemo(() => {
+    const all = inputColumnsProp as unknown as TableColumn[];
+    const at = all.indexOf(Table.SELECTION_COLUMN as unknown as TableColumn);
+    if (at < 0) return [all, undefined] as const;
+    return [all.filter((_, i) => i !== at), at === 0 ? null : all[at - 1].dataIndex] as const;
+  }, [inputColumnsProp]);
+  const selection = useRowSelection<T>({
+    rowSelection,
+    data: params.dataSource ?? (NO_DATA as readonly T[]),
+    rowKey,
+    store,
+    summary,
+    expandable,
+    locale: params.locale,
+    getPopupContainer: params.getPopupContainer,
+  });
   const [columns, setColumns] = useState(filterTableColumns(inputColumns));
   const tableRef = useRef<HTMLDivElement>(null);
   const [tableFilters, setTableFilters] = useState<string[]>([]);
@@ -259,6 +294,11 @@ export function BaseTable<T extends object = object>(props: BaseTableProps<T>) {
     return result;
   }, [columns, tableFilters, sortList, isPhone, size, handleFilterTable]);
 
+  const tableColumns = useMemo(
+    () => insertSelectionColumn(mergedColumns, selection.selectionColumn as never, selectionAnchor),
+    [mergedColumns, selection.selectionColumn, selectionAnchor],
+  );
+
   // 虚拟滚动操作值
   const virtualOptions = useVirtualTable({
     height: tableHeight, // 设置可视高度
@@ -356,7 +396,7 @@ export function BaseTable<T extends object = object>(props: BaseTableProps<T>) {
       )}
       <div ref={tableRef}>
         <Table<T>
-          rowKey="id"
+          rowKey={rowKey}
           // 显式声明: 靠 rc-table 推导时, 列宽自适应会取决于页面有没有写 fixed 列
           tableLayout="auto"
           loading={isLoading}
@@ -376,7 +416,10 @@ export function BaseTable<T extends object = object>(props: BaseTableProps<T>) {
           // 位置归 CSS, 不传 offsetHeader —— 顶栏高度归布局层, 不该复制进表格组件
           sticky={isStickyHeader ? { offsetHeader: 0 } : undefined}
           components={components}
-          columns={mergedColumns as unknown as ColumnsType<T>}
+          columns={tableColumns as unknown as ColumnsType<T>}
+          rowSelection={selection.nativeRowSelection}
+          summary={selection.summary}
+          expandable={selection.expandable}
           {...(params as TableProps<T>)}
         />
       </div>

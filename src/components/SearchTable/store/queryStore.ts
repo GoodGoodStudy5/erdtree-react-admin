@@ -205,6 +205,7 @@ export function createQueryStore<TItem>(config: QueryStoreConfig<TItem>): QueryS
   };
 
   const api: QueryStore<TItem> = {
+    slices: slices.slices,
     get,
     set,
     search,

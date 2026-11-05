@@ -3,6 +3,7 @@ import type { ButtonProps, PopconfirmProps } from 'antd';
 import { useState } from 'react';
 import { Button, Popconfirm } from 'antd';
 import { QuestionCircleFilled } from '@ant-design/icons';
+import { isAbortError } from '@south/message';
 import { propsMerge } from '../utils';
 import './LoadButton.less';
 
@@ -91,6 +92,11 @@ export function LoadButton(props: LoadButtonProps) {
       .then(
         () => onClickFinally?.({ isCatch: false }),
         (error: unknown) => {
+          // 用户主动中止 (如确认框点取消) 是这一下的正常收场
+          if (isAbortError(error)) {
+            onClickFinally?.({ isCatch: false });
+            return;
+          }
           console.error(error);
           onClickFinally?.({ isCatch: true, error });
         },

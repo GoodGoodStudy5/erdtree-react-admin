@@ -251,7 +251,7 @@ export const conventions = [
   },
   {
     // index 是目录门面, 只声明对外开放什么, 实现放同目录的具名文件
-    files: ['src/**/index.{ts,tsx}'],
+    files: ['src/**/index.{ts,tsx}', 'packages/*/src/**/index.{ts,tsx}'],
     rules: {
       'no-restricted-syntax': [
         'error',

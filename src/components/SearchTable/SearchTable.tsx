@@ -1,17 +1,18 @@
-import type { BaseTableProps } from '../Table';
 import type { QueryBarProps } from '../QueryBar';
 import type { TableProps } from 'antd';
 import type { RowLayoutColumnNum } from '@south/components';
-import type { ReactNode, Ref } from 'react';
-import type { QueryFetcher, QueryState, QueryStore } from './store/queryStore';
+import type { ComponentProps, ReactNode, Ref } from 'react';
+import type { QueryFetcher, QuerySlice, QueryState, QueryStore } from './store/queryStore';
+import type { MergedSliceStore, VerbsOf } from '../SliceStore';
+import type { BaseTableProps, TableState, TableStore } from '../Table';
 import { propsMerge, useEvent } from '@south/components';
 import { Form } from 'antd';
 import { useEffect, useImperativeHandle, useState } from 'react';
 import { BaseCard } from '../Card';
 import { BasePagination } from '../Pagination';
 import { QueryBar } from '../QueryBar';
-import { useSlice } from '../SliceStore';
-import { BaseTable } from '../Table';
+import { mergeSliceStores, useSlice } from '../SliceStore';
+import { BaseTable, createTableStore } from '../Table';
 import { createQueryStore } from './store/queryStore';
 import { toQueryParams } from './store/transform';
 
@@ -51,8 +52,31 @@ export type SliceProp<T> =
       onChange: (next: T) => void;
     };
 
+/**
+ * 分页器的展示参数, 与状态声明平铺在同一个对象里透传给 `BasePagination`.
+ *
+ * 页码, 页大小, 总数与翻页归 store, `disabled` 归取数状态, 都不在这里 —— `onChange` 在状态声明里
+ * 是 `(next: PaginationData)`, 与 antd 的 `(page, pageSize)` 同名异签; 页大小的初值走 `initial`,
+ * `defaultCurrent` 与 `defaultPageSize` 在受控的分页器上不生效, 一并拦掉.
+ */
+type PaginationDisplay = Omit<
+  ComponentProps<typeof BasePagination>,
+  'current' | 'pageSize' | 'total' | 'disabled' | 'onChange' | 'defaultCurrent' | 'defaultPageSize'
+>;
+
+/** 分页那一片在 props 上的声明: 状态归属加分页器展示参数 */
+type PaginationProp = SliceProp<PaginationData> & PaginationDisplay;
+
 /** 分页受控时 ref 上没有 `set` —— 受控片只读, 见 {@link SliceOwner} */
 type SettableOf<T> = T extends { owner: 'external' } ? never : 'pagination';
+
+/** ref 交出去的全貌: 查询状态加表格内部状态 (勾选等), 片与动词都并在一起 */
+export type SearchTableStore<TItem, TSettable extends QuerySlice = 'pagination'> = MergedSliceStore<
+  QueryState<TItem>,
+  TableState,
+  VerbsOf<QueryStore<TItem, TSettable>>,
+  VerbsOf<TableStore>
+>;
 
 /**
  * 取一片的起点.
@@ -66,10 +90,7 @@ function initialOf<T>(slice?: SliceProp<T>) {
   return slice.owner === 'external' ? slice.value : slice.initial;
 }
 
-interface Props<
-  TItem extends object,
-  TPagination extends SliceProp<PaginationData> | false | undefined,
-> {
+interface Props<TItem extends object, TPagination extends PaginationProp | false | undefined> {
   /** 搜索项定义, 声明顺序就是排布顺序 */
   searchList: BaseSearchList[];
   /** 表格列定义 */
@@ -80,6 +101,9 @@ interface Props<
   committed?: SliceProp<BaseFormData>;
   /**
    * 分页那一片. 不传即由组件自己维护, 给 `false` 则这张表没有分页可言 —— 分页器不渲染.
+   *
+   * 状态声明 (`owner` / `initial` / `value` / `onChange`) 之外的键是分页器的展示参数, 与
+   * {@link Props.queryBarProps} 同口径合并后透传 `BasePagination`.
    *
    * 关掉的只是分页器: 那一片状态照常活着, 没人改它于是恒为第一页, 取数函数收到的 `page`
    * 与 `pageSize` 由它自己决定要不要看.
@@ -136,8 +160,13 @@ interface Props<
    * 列走平铺的 `columns`, 数据源归 store, 两者都不在这里.
    */
   baseTableProps?: Omit<BaseTableProps<TItem>, 'columns' | 'dataSource'>;
-  /** 拿到查询状态管理器: 读条件, 改条件, 重查都从它走 */
-  ref?: Ref<QueryStore<TItem, SettableOf<TPagination>>>;
+  /**
+   * 拿到查询状态管理器: 读条件, 改条件, 重查都从它走; 表格内部状态 (勾选) 也并在上面.
+   * 只用得到查询那一半的页面照旧写 `useRef<QueryStore>`, 所以两种都收
+   */
+  ref?:
+    | Ref<QueryStore<TItem, SettableOf<TPagination>>>
+    | Ref<SearchTableStore<TItem, SettableOf<TPagination>>>;
 }
 
 /**
@@ -151,7 +180,7 @@ interface Props<
  */
 export function SearchTable<
   TItem extends object,
-  TPagination extends SliceProp<PaginationData> | false | undefined = undefined,
+  TPagination extends PaginationProp | false | undefined = undefined,
 >(props: Props<TItem, TPagination>) {
   const {
     searchList,
@@ -173,10 +202,17 @@ export function SearchTable<
     ref,
   } = props;
   // 泛型收窄只服务 ref 的类型; 组件内部要改得动分页 (用户点页码走的就是这条路), 所以这里放宽
-  const paginationInput = props.pagination as SliceProp<PaginationData> | false | undefined;
+  const paginationInput = props.pagination as PaginationProp | false | undefined;
   /** 分页器要不要渲染. 与「那一片归谁」是两件事, 后者在关掉分页时无从谈起 */
   const isPaged = paginationInput !== false;
   const paginationProp = isPaged ? paginationInput : undefined;
+  // 状态声明四个键拆走, 剩下的就是展示参数; 拆走的变量不再用, 靠 ignoreRestSiblings 放行
+  const { owner, initial, value, onChange, ...paginationDisplay } = (paginationProp ?? {}) as {
+    owner?: unknown;
+    initial?: unknown;
+    value?: unknown;
+    onChange?: unknown;
+  } & PaginationDisplay;
 
   // 表单实例由这一层持有: ref 的 getDraft 要读实时值, 而 draft 只住在这个实例里
   const [form] = Form.useForm();
@@ -197,7 +233,22 @@ export function SearchTable<
     }),
   );
 
-  useImperativeHandle(ref, () => store as QueryStore<TItem, SettableOf<TPagination>>, [store]);
+  const [tableStore] = useState(createTableStore);
+  // 片的类型推不出来, 见 mergeSliceStores
+  const [handle] = useState(() =>
+    mergeSliceStores<
+      QueryState<TItem>,
+      TableState,
+      VerbsOf<QueryStore<TItem>>,
+      VerbsOf<TableStore>
+    >(store, tableStore),
+  );
+
+  useImperativeHandle(
+    ref as Ref<SearchTableStore<TItem, SettableOf<TPagination>>>,
+    () => handle as unknown as SearchTableStore<TItem, SettableOf<TPagination>>,
+    [handle],
+  );
 
   useEffect(() => {
     /*
@@ -246,6 +297,8 @@ export function SearchTable<
     { getPage: () => store.reload() },
   );
 
+  const pager = propsMerge({ isSticky: true }, paginationDisplay);
+
   return (
     <div>
       {/* 被 Omit 的那几个写在展开之后: 它们归 store, 不接受覆盖 */}
@@ -258,11 +311,11 @@ export function SearchTable<
       />
 
       <BaseCard className="mt-10px">
-        <BaseTable {...table} columns={columns} dataSource={result.items} />
+        <BaseTable {...table} columns={columns} dataSource={result.items} store={tableStore} />
 
         {isPaged && (
           <BasePagination
-            isSticky
+            {...pager}
             disabled={result.loading}
             current={pagination.page}
             pageSize={pagination.pageSize}
