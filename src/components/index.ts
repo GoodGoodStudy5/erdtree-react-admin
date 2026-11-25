@@ -8,6 +8,7 @@ export * from './Count';
 export * from './Dash';
 export * from './Dates';
 export * from './Descriptions';
+export * from './Disclosure';
 export * from './Drawer';
 export * from './Ellipsis';
 export * from './ExportButton';

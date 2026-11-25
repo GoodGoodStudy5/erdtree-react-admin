@@ -2,6 +2,7 @@ export * from './config';
 export * from './constants';
 export * from './helper';
 export * from './is';
+export * from './numberFormat';
 export * from './performance';
 export * from './permissions';
 export * from './request';

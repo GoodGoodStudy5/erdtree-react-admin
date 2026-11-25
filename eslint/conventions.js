@@ -165,6 +165,12 @@ const NO_UNSAFE_DRAWER_NAME = {
   message: '抽屉名只用字母、数字、- 与 _',
 };
 
+/** 数量、单价与差值的显示口径只写在 src/utils/numberFormat.ts 一处 */
+const NO_TO_FIXED = {
+  selector: 'CallExpression[callee.property.name="toFixed"]',
+  message: '数字显示走 @/utils 的 fmtQty / fmtPrice / fmtDiff, 金额走 Money',
+};
+
 /** 页面本体不再自己管弹窗开关 */
 const NO_SHELL_IN_PAGE = {
   selector: 'JSXOpeningElement[name.name=/^(BaseModal|ModalShell)$/]',
@@ -297,6 +303,7 @@ export const conventions = [
         NO_USE_NAVIGATE,
         ...ASYNC_NAMING,
         NO_SYNC_RUN,
+        NO_TO_FIXED,
       ],
     },
   },
@@ -328,6 +335,7 @@ export const conventions = [
         NO_USE_NAVIGATE,
         ...ASYNC_NAMING,
         NO_SYNC_RUN,
+        NO_TO_FIXED,
       ],
     },
   },
