@@ -24,6 +24,7 @@ export * from './MultiTextInput';
 export * from './NumberRange';
 export * from './Pagination';
 export * from './PasswordStrength';
+export * from './Progress';
 export * from './PrototypeSlot';
 export * from './QueryBar';
 export * from './Search';

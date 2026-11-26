@@ -1,7 +1,7 @@
 /**
  * 全系统的元素角色: 跨组件反复出现的才进这里, 只在某个组件内部出现的表现归组件自己的 less.
  *
- * 两个类同色, 分的是管不管字号 —— 独立成句的附注自带字号, 附着在别人身上的只给色.
+ * 三个类同色, 只分字号 —— hint 最小一档, sub 次一档, muted 不带字号, 随它附着的那段文字走.
  *
  * 加载次序与撞名两条约束由 `../__tests__/roles.test.ts` 顶着, 不在这里劝.
  */
@@ -9,6 +9,12 @@
 /** 说明小字: 独立成句的附注, 拿掉不影响读懂主体 */
 .text-hint {
   font-size: 11px;
+  color: var(--ant-color-text-tertiary);
+}
+
+/** 次级信息: 比正文小一档的次要文字, 如合同号下的订单号 */
+.text-sub {
+  font-size: var(--ant-font-size-sm);
   color: var(--ant-color-text-tertiary);
 }
 
