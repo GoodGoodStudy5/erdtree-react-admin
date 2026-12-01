@@ -4,6 +4,11 @@
 /** 单元格左右内边距 */
 @cell-padding-x: 8px;
 
+/* 宽度归外层容器: antd Select 缺省随内容收缩, 放进 flex 容器时占位文字会被截断. 类名叠两次的理由同下 */
+.search-select.search-select {
+  width: 100%;
+}
+
 /*
  * 多列下拉: 表头与选项行用同一套列宽规则, 两者才对得齐.
  *

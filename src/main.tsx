@@ -32,7 +32,7 @@ if (typeof window !== 'undefined') {
 
 // 优先渲染应用，减少首屏加载时间
 ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
-  <StyleProvider hashPriority="high" transformers={[legacyLogicalPropertiesTransformer]}>
+  <StyleProvider hashPriority="low" transformers={[legacyLogicalPropertiesTransformer]}>
     <AppRouter />
   </StyleProvider>,
 );

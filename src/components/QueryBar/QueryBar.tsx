@@ -56,6 +56,8 @@ export interface QueryBarProps {
   isLoading?: boolean;
   /** 一行几列, 透传 RowLayout; 断点不给配 */
   columnNum?: RowLayoutColumnNum;
+  /** 整个搜索栏的 label 列宽, 单位 px; 不给则取 index.less 的 `--query-bar-label-w`. 单项的 `labelWidth` 优先 */
+  labelWidth?: number;
   /**
    * 可折叠到的行数档位; 不传则没有档位下拉.
    *
@@ -100,6 +102,7 @@ export function QueryBar(props: QueryBarProps) {
     resetToInitial = true,
     isLoading,
     columnNum = 4,
+    labelWidth,
     foldRows,
     defaultFoldRows,
     isSticky,
@@ -241,6 +244,7 @@ export function QueryBar(props: QueryBarProps) {
       className="query-bar-form"
       style={
         {
+          '--query-bar-label-w': labelWidth ? `${labelWidth}px` : undefined,
           '--query-bar-shadow': token.boxShadowSecondary,
           '--query-bar-split': token.colorSplit,
           '--query-bar-hover-bg': token.colorFillTertiary,
